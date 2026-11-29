@@ -141,20 +141,7 @@ echo "✅ Claude Code themes"
 cp "$CONFIG_DIR/claude/statusline.sh" \
    "$CLAUDE_DIR/statusline.sh"
 
-cp "$CONFIG_DIR/claude/subagent-statusline.sh" \
-   "$CLAUDE_DIR/subagent-statusline.sh"
-
-cp "$CONFIG_DIR/claude/agents-watch.sh" \
-   "$CLAUDE_DIR/agents-watch.sh"
-
-cp "$CONFIG_DIR/claude/voice.sh" \
-   "$CLAUDE_DIR/voice.sh"
-
-cp "$CONFIG_DIR/claude/voice-player.js" \
-   "$CLAUDE_DIR/voice-player.js"
-
-chmod +x "$CLAUDE_DIR/statusline.sh" "$CLAUDE_DIR/subagent-statusline.sh" \
-   "$CLAUDE_DIR/agents-watch.sh" "$CLAUDE_DIR/voice.sh"
+chmod +x "$CLAUDE_DIR/statusline.sh"
 
 echo "✅ Claude Code statusline"
 
