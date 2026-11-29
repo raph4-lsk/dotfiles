@@ -84,41 +84,4 @@ wezterm.on('window-focus-changed', function(window)
   end
 end)
 
--- ─── CLAUDE CODE: Agents link ───────────────────────────────
--- The statusline links "Agents" to claude-agents://<session_id>:
--- open the live sub-agent view in a split instead of a browser,
--- a second click closes it.
-local function agents_watch_pane(id)
-  if not id then return nil end
-  local ok, p = pcall(mux.get_pane, id)
-  if ok then return p end
-end
-
-wezterm.on('open-uri', function(_, pane, uri)
-  local voice_sid, action = uri:match('^claude%-voice://([%w_%-]+)/?(%a*)')
-  if voice_sid then
-    wezterm.background_child_process {
-      wezterm.home_dir .. '/.claude/voice.sh', voice_sid, action ~= '' and action or 'play',
-    }
-    return false
-  end
-
-  local sid = uri:match('^claude%-agents://([%w_%-]+)')
-  if not sid then return end
-  local key = 'agents_pane_' .. sid
-  local open = agents_watch_pane(wezterm.GLOBAL[key])
-  if open then
-    open:send_text('q')
-    wezterm.GLOBAL[key] = nil
-  else
-    local new = pane:split {
-      direction = 'Right',
-      size = 0.4,
-      args = { wezterm.home_dir .. '/.claude/agents-watch.sh', sid },
-    }
-    wezterm.GLOBAL[key] = new:pane_id()
-  end
-  return false
-end)
-
 return config
