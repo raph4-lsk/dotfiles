@@ -41,8 +41,20 @@ enum custom_keycodes {
 
 #define HM_J RSFT_T(FR_J)
 #define HM_K RCTL_T(FR_K)
-#define HM_L RALT_T(FR_L)
+#define HM_L LALT_T(FR_L)
 #define HM_M RGUI_T(FR_M)
+
+// ⌥ symbols go through RIGHT Option: WezTerm composes it into the character,
+// while left Option (home row ⌥ on both hands) stays Meta for zsh and fzf.
+#define AZ_LCBR RALT(FR_LPRN)
+#define AZ_RCBR RALT(FR_RPRN)
+#define AZ_LBRC RALT(S(FR_LPRN))
+#define AZ_RBRC RALT(S(FR_RPRN))
+#define AZ_PIPE RALT(S(FR_L))
+#define AZ_BSLS RALT(S(FR_COLN))
+#define AZ_TILD RALT(FR_N)
+#define AZ_ACUT RALT(S(FR_AMPR))
+#define AZ_CCCE RALT(FR_LCCE)
 
 #define SPOTLT LGUI(KC_SPC)
 #define DESK_L LCTL(KC_LEFT)
@@ -77,19 +89,19 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     /* LOWER - symbols left, numpad right, desktops on the right inner keys
      * ┌───┬───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┬───┐
-     * │ ~ │ ! │ @ │ # │ $ │ % │ ▽ │   │D← │ [ │ ] │ ^ │ 1 │ 2 │ 3 │
+     * │ ~ │ ! │ @ │ # │ $ │ % │ ▽ │   │D← │ ( │ ) │ ^ │ 1 │ 2 │ 3 │
      * ├───┼───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┼───┤
-     * │CTL│ - │ + │ * │ = │ / │ \ │   │D→ │ ( │ ) │ " │ 4 │ 5 │ 6 │
+     * │CTL│ - │ + │ * │ = │ / │ \ │   │D→ │ { │ } │ " │ 4 │ 5 │ 6 │
      * ├───┼───┼───┼───┼───┼───┼───┘   └───┼───┼───┼───┼───┼───┼───┤
-     * │SFT│   │ & │ | │ < │ > │           │ { │ } │ ; │ 7 │ 8 │ 9 │
+     * │SFT│   │ & │ | │ < │ > │           │ [ │ ] │ ; │ 7 │ 8 │ 9 │
      * └───┴───┴───┼───┼───┼───┤           ├───┼───┼───┼───┴───┴───┘
      *             │ ⌘ │///│SPC│           │ 0 │ADJ│ ? │
      *             └───┴───┴───┘           └───┴───┴───┘
      */
     [_LOWER] = LAYOUT_split_3x6_3_ex2(
-        DK_TILD, FR_EXLM, FR_AT,   FR_HASH, FR_DLR,  FR_PERC, _______,     DESK_L,  FR_LBRC, FR_RBRC, DK_CIRC, FR_1,    FR_2,    FR_3,
-        KC_LCTL, FR_MINS, FR_PLUS, FR_ASTR, FR_EQL,  FR_SLSH, FR_BSLS,     DESK_R,  FR_LPRN, FR_RPRN, FR_DQUO, FR_4,    FR_5,    FR_6,
-        KC_LSFT, XXXXXXX, FR_AMPR, FR_PIPE, FR_LABK, FR_RABK,                       FR_LCBR, FR_RCBR, FR_SCLN, FR_7,    FR_8,    FR_9,
+        DK_TILD, FR_EXLM, FR_AT,   FR_HASH, FR_DLR,  FR_PERC, _______,     DESK_L,  FR_LPRN, FR_RPRN, DK_CIRC, FR_1,    FR_2,    FR_3,
+        KC_LCTL, FR_MINS, FR_PLUS, FR_ASTR, FR_EQL,  FR_SLSH, AZ_BSLS,     DESK_R,  AZ_LCBR, AZ_RCBR, FR_DQUO, FR_4,    FR_5,    FR_6,
+        KC_LSFT, XXXXXXX, FR_AMPR, AZ_PIPE, FR_LABK, FR_RABK,                       AZ_LBRC, AZ_RBRC, FR_SCLN, FR_7,    FR_8,    FR_9,
                                             KC_LGUI, _______, KC_SPC,      FR_0,    ADJUST,  FR_QUES
     ),
 
@@ -151,12 +163,12 @@ typedef struct {
     uint16_t direct;
 } accent_t;
 
-static const accent_t accents_e[] = {{FR_ACUT, FR_LEAC}, {FR_GRV, FR_LEGR}, {FR_CIRC, 0}, {FR_DIAE, 0}};
+static const accent_t accents_e[] = {{AZ_ACUT, FR_LEAC}, {FR_GRV, FR_LEGR}, {FR_CIRC, 0}, {FR_DIAE, 0}};
 static const accent_t accents_a[] = {{FR_GRV, FR_LAGR}, {FR_CIRC, 0}};
 static const accent_t accents_u[] = {{FR_GRV, FR_LUGR}, {FR_CIRC, 0}, {FR_DIAE, 0}};
 static const accent_t accents_i[] = {{FR_CIRC, 0}, {FR_DIAE, 0}};
 static const accent_t accents_o[] = {{FR_CIRC, 0}};
-static const accent_t accents_c[] = {{FR_CCCE, FR_LCCE}};
+static const accent_t accents_c[] = {{AZ_CCCE, FR_LCCE}};
 
 static uint16_t accent_letter = KC_NO;
 static bool     accent_upper  = false;
@@ -224,7 +236,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     switch (keycode) {
         case ACCENT:  accent_cycle(); return false;
-        case DK_TILD: tap_dead_key(FR_TILD); accent_letter = KC_NO; return false;
+        case DK_TILD: tap_dead_key(AZ_TILD); accent_letter = KC_NO; return false;
         case DK_CIRC: tap_dead_key(FR_CIRC); accent_letter = KC_NO; return false;
         case DK_GRV:  tap_dead_key(FR_GRV);  accent_letter = KC_NO; return false;
     }
