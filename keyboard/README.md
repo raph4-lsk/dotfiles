@@ -18,9 +18,9 @@ Tap = letter, hold = modifier. Opposite hand fires at once, same hand needs a be
 
 ```text
 ┌───┬───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┬───┐
-│ESC│ A │ Z │ E │ R │ T │⌘␣ │   │ - │ Y │ U │ I │ O │ P │DEL│
+│TAB│ A │ Z │ E │ R │ T │⌘␣ │   │ - │ Y │ U │ I │ O │ P │DEL│
 ├───┼───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┼───┤
-│TAB│ Q │ S │ D │ F │ G │CW │   │ACC│ H │ J │ K │ L │ M │ENT│
+│ESC│ Q │ S │ D │ F │ G │CW │   │ACC│ H │ J │ K │ L │ M │ENT│
 │   │ ⌘ │ ⌥ │ ⌃ │ ⇧ │   │   │   │   │   │ ⇧ │ ⌃ │ ⌥ │ ⌘ │   │
 ├───┼───┼───┼───┼───┼───┼───┘   └───┼───┼───┼───┼───┼───┼───┤
 │SFT│ W │ X │ C │ V │ B │           │ N │ , │ . │ ' │ _ │SFT│

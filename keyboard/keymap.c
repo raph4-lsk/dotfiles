@@ -59,9 +59,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     /* BASE
      * ┌───┬───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┬───┐
-     * │ESC│ A │ Z │ E │ R │ T │⌘␣ │   │ - │ Y │ U │ I │ O │ P │DEL│
+     * │TAB│ A │ Z │ E │ R │ T │⌘␣ │   │ - │ Y │ U │ I │ O │ P │DEL│
      * ├───┼───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┼───┤
-     * │TAB│ Q⌘│ S⌥│ D⌃│ F⇧│ G │CW │   │ACC│ H │ J⇧│ K⌃│ L⌥│ M⌘│ENT│
+     * │ESC│ Q⌘│ S⌥│ D⌃│ F⇧│ G │CW │   │ACC│ H │ J⇧│ K⌃│ L⌥│ M⌘│ENT│
      * ├───┼───┼───┼───┼───┼───┼───┘   └───┼───┼───┼───┼───┼───┼───┤
      * │SFT│ W │ X │ C │ V │ B │           │ N │ , │ . │ ' │ _ │SFT│
      * └───┴───┴───┼───┼───┼───┤           ├───┼───┼───┼───┴───┴───┘
@@ -69,8 +69,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      *             └───┴───┴───┘           └───┴───┴───┘
      */
     [_BASE] = LAYOUT_split_3x6_3_ex2(
-        KC_ESC,  FR_A,    FR_Z,    FR_E,    FR_R,    FR_T,    SPOTLT,      FR_MINS, FR_Y,    FR_U,    FR_I,    FR_O,    FR_P,    KC_DEL,
-        KC_TAB,  HM_Q,    HM_S,    HM_D,    HM_F,    FR_G,    CW_TOGG,     ACCENT,  FR_H,    HM_J,    HM_K,    HM_L,    HM_M,    KC_ENT,
+        KC_TAB,  FR_A,    FR_Z,    FR_E,    FR_R,    FR_T,    SPOTLT,      FR_MINS, FR_Y,    FR_U,    FR_I,    FR_O,    FR_P,    KC_DEL,
+        KC_ESC,  HM_Q,    HM_S,    HM_D,    HM_F,    FR_G,    CW_TOGG,     ACCENT,  FR_H,    HM_J,    HM_K,    HM_L,    HM_M,    KC_ENT,
         KC_LSFT, FR_W,    FR_X,    FR_C,    FR_V,    FR_B,                          FR_N,    FR_COMM, FR_DOT,  FR_QUOT, FR_UNDS, KC_RSFT,
                                             KC_LGUI, LOWER,   KC_SPC,      KC_BSPC, RAISE,   FR_COLN
     ),
