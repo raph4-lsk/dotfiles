@@ -89,19 +89,19 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     /* LOWER - symbols left, numpad right, desktops on the right inner keys
      * ┌───┬───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┬───┐
-     * │ ~ │ ! │ @ │ # │ $ │ % │ ▽ │   │D← │ [ │ ] │ ^ │ 1 │ 2 │ 3 │
+     * │ ~ │ ! │ @ │ # │ $ │ % │ ▽ │   │D← │ ( │ ) │ ^ │ 1 │ 2 │ 3 │
      * ├───┼───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┼───┤
-     * │CTL│ - │ + │ * │ = │ / │ \ │   │D→ │ ( │ ) │ " │ 4 │ 5 │ 6 │
+     * │CTL│ - │ + │ * │ = │ / │ \ │   │D→ │ { │ } │ " │ 4 │ 5 │ 6 │
      * ├───┼───┼───┼───┼───┼───┼───┘   └───┼───┼───┼───┼───┼───┼───┤
-     * │SFT│   │ & │ | │ < │ > │           │ { │ } │ ; │ 7 │ 8 │ 9 │
+     * │SFT│   │ & │ | │ < │ > │           │ [ │ ] │ ; │ 7 │ 8 │ 9 │
      * └───┴───┴───┼───┼───┼───┤           ├───┼───┼───┼───┴───┴───┘
      *             │ ⌘ │///│SPC│           │ 0 │ADJ│ ? │
      *             └───┴───┴───┘           └───┴───┴───┘
      */
     [_LOWER] = LAYOUT_split_3x6_3_ex2(
-        DK_TILD, FR_EXLM, FR_AT,   FR_HASH, FR_DLR,  FR_PERC, _______,     DESK_L,  AZ_LBRC, AZ_RBRC, DK_CIRC, FR_1,    FR_2,    FR_3,
-        KC_LCTL, FR_MINS, FR_PLUS, FR_ASTR, FR_EQL,  FR_SLSH, AZ_BSLS,     DESK_R,  FR_LPRN, FR_RPRN, FR_DQUO, FR_4,    FR_5,    FR_6,
-        KC_LSFT, XXXXXXX, FR_AMPR, AZ_PIPE, FR_LABK, FR_RABK,                       AZ_LCBR, AZ_RCBR, FR_SCLN, FR_7,    FR_8,    FR_9,
+        DK_TILD, FR_EXLM, FR_AT,   FR_HASH, FR_DLR,  FR_PERC, _______,     DESK_L,  FR_LPRN, FR_RPRN, DK_CIRC, FR_1,    FR_2,    FR_3,
+        KC_LCTL, FR_MINS, FR_PLUS, FR_ASTR, FR_EQL,  FR_SLSH, AZ_BSLS,     DESK_R,  AZ_LCBR, AZ_RCBR, FR_DQUO, FR_4,    FR_5,    FR_6,
+        KC_LSFT, XXXXXXX, FR_AMPR, AZ_PIPE, FR_LABK, FR_RABK,                       AZ_LBRC, AZ_RBRC, FR_SCLN, FR_7,    FR_8,    FR_9,
                                             KC_LGUI, _______, KC_SPC,      FR_0,    ADJUST,  FR_QUES
     ),
 
