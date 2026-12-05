@@ -1,5 +1,6 @@
 #!/bin/bash
-# PreToolUse(Bash): blocks broad git add, Claude files, and gh PR calls on the wrong account.
+# PreToolUse(Bash): blocks broad git add, Claude files, em dashes in commits and PR/issue text,
+# backticks in PR/issue bodies, and gh PR/issue calls on the wrong account.
 
 cmd=$(jq -r '.tool_input.command // ""')
 
@@ -13,7 +14,17 @@ if grep -qE 'git add[^&;|]*(CLAUDE\.md|\.claude/|perso\.yml|\.env)' <<<"$cmd"; t
   exit 2
 fi
 
-grep -qE 'gh pr (create|edit|comment|review)' <<<"$cmd" || exit 0
+if grep -qE 'git commit|gh (pr|issue) (create|edit|comment)' <<<"$cmd" && grep -q '—' <<<"$cmd"; then
+  echo "Blocked: em dash in a commit, PR or issue. Use a colon, a comma or parentheses" >&2
+  exit 2
+fi
+
+if grep -qE 'gh (pr|issue) (create|edit)' <<<"$cmd" && grep -q '`' <<<"$cmd"; then
+  echo "Blocked: backticks in a PR or issue body. Use bold instead" >&2
+  exit 2
+fi
+
+grep -qE 'gh (pr|issue) (create|edit|comment)|gh pr review' <<<"$cmd" || exit 0
 
 owner=$(git remote get-url origin 2>/dev/null | sed -E 's#.*[:/]([^/]+)/[^/]+$#\1#')
 case "$owner" in

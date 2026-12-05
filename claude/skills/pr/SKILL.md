@@ -33,4 +33,11 @@ Title = the commit message. Body, English, nothing else:
 **Solution**
 - the fix, one line per bullet
 
+- `Closes #<n>` as the last Solution bullet when the PR resolves an issue: named by the user, in the branch name (`fix/42-slug`), or in a commit
+
 Rules: 2 to 6 bullets total, bold for identifiers, no backticks, no code blocks, no headings, no Notes or test section, no file list, no footer, no em dash. Caveats go in the chat reply.
+
+Alert: only when the reviewer must act (breaking change, migration, new env var, manual step), one line after Solution, otherwise none:
+
+> [!WARNING]
+> Run **sync.sh** after merge, the settings format changed
