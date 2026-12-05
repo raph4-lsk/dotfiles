@@ -120,7 +120,7 @@ CLAUDE_DIR="$HOME/.claude"
 
 mkdir -p "$CLAUDE_DIR/skills"
 
-rsync -a --delete \
+rsync -a --delete --exclude synced \
     "$CONFIG_DIR/claude/skills/" \
     "$CLAUDE_DIR/skills/"
 
