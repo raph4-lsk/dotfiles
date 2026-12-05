@@ -17,6 +17,6 @@
 
 ## Git
 - Commits: `<gitmoji> <type>: <message>`, one per logical change. Full rules in the `/pr` skill.
-- PR bodies: English, **Context** and **Solution** bold, short bullets, bold instead of backticks, no Notes section.
+- PR bodies: English, **Context** and **Solution** bold, short bullets, bold instead of backticks, no Notes section. One GitHub alert line only when the reviewer must act. Closes #n when it resolves an issue.
 - Never commit CLAUDE.md, `.claude/` or env files.
 - gh accounts: `arn_ibf` for iBanFirst repos (iBF-Data), `raph4-lsk` for personal repos, then switch back to `arn_ibf`.
