@@ -1,0 +1,64 @@
+{
+  "model": "opus[1m]",
+  "theme": "custom:tokyo",
+  "autoCompactEnabled": true,
+  "modelSettings": {
+    "claude-opus-5-5": { "autoCompactWindow": 400000 }
+  },
+  "attribution": { "commit": "", "pr": "", "sessionUrl": false },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh",
+    "padding": 2,
+    "refreshInterval": 5
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch --show-current)",
+      "Bash(gh pr view*)",
+      "Bash(gh pr diff*)",
+      "Bash(gh pr list*)",
+      "Bash(gh auth status*)"
+    ],
+    "deny": [
+      "Bash(gh pr merge)",
+      "Bash(gh pr merge *)",
+      "Bash(git merge)",
+      "Bash(git merge *)",
+      "Bash(git push origin main)",
+      "Bash(git push origin master)",
+      "Bash(git push origin integration)",
+      "Bash(git push origin develop)",
+      "Read(**/vault*.json)",
+      "Read(**/variables*.json)",
+      "Bash(*vault*.json*)",
+      "Bash(*variables*.json*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "~/.claude/hooks/guard-git.sh" }]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [{ "type": "command", "command": "~/.claude/hooks/no-em-dash.sh" }]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "osascript -e 'display notification \"Claude attend ta réponse\" with title \"Claude Code\"'"
+          }
+        ]
+      }
+    ]
+  }
+}
