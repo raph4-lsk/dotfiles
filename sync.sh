@@ -126,6 +126,18 @@ rsync -a --delete --exclude synced \
 
 echo "✅ Claude Code skills"
 
+rsync -a --delete "$CONFIG_DIR/claude/agents/" "$CLAUDE_DIR/agents/"
+rsync -a --delete "$CONFIG_DIR/claude/hooks/" "$CLAUDE_DIR/hooks/"
+cp "$CONFIG_DIR/claude/global-instructions.md" "$CLAUDE_DIR/CLAUDE.md"
+
+# Repo keys win, keys only set locally (autoMode, env) are kept.
+SETTINGS="$CLAUDE_DIR/settings.json"
+[ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
+jq -s '.[0] * .[1]' "$SETTINGS" "$CONFIG_DIR/claude/settings.json" > "$SETTINGS.tmp" \
+    && mv "$SETTINGS.tmp" "$SETTINGS"
+
+echo "✅ Claude Code agents, hooks, CLAUDE.md, settings"
+
 # ─── CLAUDE CODE THEMES ─────────────────────────────────────
 # No --delete: themes created with /theme live in the same folder.
 mkdir -p "$CLAUDE_DIR/themes"
