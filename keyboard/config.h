@@ -4,6 +4,15 @@
 #pragma once
 
 // ============================================================================
+// VIAL
+// ============================================================================
+
+// UID of the Keebart Corne Choc Pro, so the Vial app recognises the board.
+#define VIAL_KEYBOARD_UID {0x89, 0x36, 0x2A, 0xC7, 0xFA, 0xD8, 0x89, 0x45}
+#define VIAL_UNLOCK_COMBO_ROWS {0, 0}
+#define VIAL_UNLOCK_COMBO_COLS {0, 1}
+
+// ============================================================================
 // ERGONOMICS SETTINGS
 // ============================================================================
 
@@ -14,48 +23,17 @@
 
 // Only allow a hold when the other key is on the OPPOSITE hand.
 // Kills same-hand misfires ("de", "sa", "kl") that make home row mods unusable.
-#define CHORDAL_HOLD
+// The Keebart fork already defines it on the command line.
+#ifndef CHORDAL_HOLD
+#    define CHORDAL_HOLD
+#endif
 
 // Caps Word: tap both shifts to UPPERCASE one word, auto-off at space
 #define BOTH_SHIFTS_TURNS_ON_CAPS_WORD
 
 // ============================================================================
-// OLED DISPLAY (if present)
+// LIGHTING
 // ============================================================================
 
-#ifdef OLED_ENABLE
-    #define OLED_TIMEOUT 30000
-    #define OLED_BRIGHTNESS 128
-#endif
-
-// ============================================================================
-// MOUSE KEYS
-// ============================================================================
-
-#ifdef MOUSEKEY_ENABLE
-    #define MOUSEKEY_DELAY 0
-    #define MOUSEKEY_INTERVAL 16
-    #define MOUSEKEY_MOVE_DELTA 8
-    #define MOUSEKEY_MAX_SPEED 10
-    #define MOUSEKEY_TIME_TO_MAX 30
-    #define MOUSEKEY_WHEEL_DELAY 0
-    #define MOUSEKEY_WHEEL_INTERVAL 50
-    #define MOUSEKEY_WHEEL_MAX_SPEED 8
-    #define MOUSEKEY_WHEEL_TIME_TO_MAX 40
-#endif
-
-// ============================================================================
-// PERFORMANCE
-// ============================================================================
-
-#define NO_ACTION_MACRO
-#define NO_ACTION_FUNCTION
-
-// ============================================================================
-// SPLIT KEYBOARD
-// ============================================================================
-
-#define USE_SERIAL
-#define SOFT_SERIAL_PIN D2
-#define SPLIT_USB_DETECT
-#define SPLIT_USB_TIMEOUT 2000
+// Always on while typing: no idle timeout. The board turns it off only when the Mac sleeps.
+#define RGB_MATRIX_TIMEOUT 0

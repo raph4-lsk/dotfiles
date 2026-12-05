@@ -146,7 +146,7 @@ chmod +x "$CLAUDE_DIR/statusline.sh"
 echo "✅ Claude Code statusline"
 
 # ─── KEYBOARD (QMK) ─────────────────────────────────────────
-QMK_KEYMAP="$HOME/qmk_firmware/keyboards/crkbd/keymaps/arn"
+QMK_KEYMAP="$HOME/vial-qmk-keebart/keyboards/keebart/corne_choc_pro/keymaps/arn"
 
 if [ -d "$QMK_KEYMAP" ]; then
 
@@ -154,6 +154,7 @@ if [ -d "$QMK_KEYMAP" ]; then
         "$CONFIG_DIR/keyboard/keymap.c" \
         "$CONFIG_DIR/keyboard/config.h" \
         "$CONFIG_DIR/keyboard/rules.mk" \
+        "$CONFIG_DIR/keyboard/vial.json" \
         "$QMK_KEYMAP/"
 
     echo "✅ Keyboard (QMK keymap, compile/flash stays manual)"
