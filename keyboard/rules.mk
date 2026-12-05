@@ -1,45 +1,43 @@
 # Copyright 2025 @arn
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-BOOTLOADER = caterina
+# Keebart Corne Choc Pro (RP2040), built from github.com/Keebart/vial-qmk-keebart
+# qmk compile -kb keebart/corne_choc_pro/standard -km arn
+
+# ============================================================================
+# VIAL
+# ============================================================================
+
+VIA_ENABLE = yes
+VIAL_ENABLE = yes
+VIALRGB_ENABLE = yes
 
 # ============================================================================
 # FIRMWARE FEATURES
 # ============================================================================
 
 BOOTMAGIC_ENABLE = yes
-MOUSEKEY_ENABLE = yes
 EXTRAKEY_ENABLE = yes
 NKRO_ENABLE = yes
-
-CONSOLE_ENABLE = no
-COMMAND_ENABLE = no
-AUDIO_ENABLE = no
+CAPS_WORD_ENABLE = yes
 
 # ============================================================================
-# RGB - COMPLETELY DISABLED
+# LIGHTING - per-key RGB on, OLED and encoders off (not fitted)
 # ============================================================================
 
-RGBLIGHT_ENABLE = no
-RGB_MATRIX_ENABLE = no
+RGB_MATRIX_ENABLE = yes
+OLED_ENABLE = no
+ENCODER_ENABLE = no
 
 # ============================================================================
 # OTHER FEATURES
 # ============================================================================
 
-OLED_ENABLE = no
-ENCODER_ENABLE = no
-CAPS_WORD_ENABLE = yes
+MOUSEKEY_ENABLE = no
+CONSOLE_ENABLE = no
+COMMAND_ENABLE = no
 COMBO_ENABLE = no
 TAP_DANCE_ENABLE = no
 LEADER_ENABLE = no
 UNICODE_ENABLE = no
 SPACE_CADET_ENABLE = no
-
-# ============================================================================
-# OPTIMIZATION
-# ============================================================================
-
-LTO_ENABLE = yes
-AVR_USE_MINIMAL_PRINTF = yes
-SPLIT_KEYBOARD = yes
