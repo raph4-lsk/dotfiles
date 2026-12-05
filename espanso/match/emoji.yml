@@ -24,6 +24,10 @@ matches:
     replace: "📝"
   - trigger: ";;boom"
     replace: "💥"
+  - trigger: ";;lipstick"
+    replace: "💄"
+  - trigger: ";;lock"
+    replace: "🔒"
 
   # ─── Teams (@@) ────────────────────────────────────────────
   - trigger: "@@up"
@@ -46,6 +50,12 @@ matches:
     replace: "💯"
   - trigger: "@@muscle"
     replace: "💪"
+  - trigger: "@@wave"
+    replace: "👋"
+  - trigger: "@@sweat"
+    replace: "😅"
+  - trigger: "@@facepalm"
+    replace: "🤦"
 
   # ─── Normal (::) ───────────────────────────────────────────
   - trigger: "::smile"
@@ -66,3 +76,7 @@ matches:
     replace: "😢"
   - trigger: "::heart"
     replace: "❤️"
+  - trigger: "::smirk"
+    replace: "😏"
+  - trigger: "::sleep"
+    replace: "😴"

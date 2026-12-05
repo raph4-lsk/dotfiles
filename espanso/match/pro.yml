@@ -7,11 +7,19 @@ matches:
 
   # Out-of-office auto-reply (English)
   - trigger: ";ooo"
-    replace: "Hello,\n\nThank you for your message. I'm currently out of office until [DATE] with limited access to email. For anything urgent, please reach out to [CONTACT].\n\nI'll get back to you as soon as I'm back.\n\nBest regards,\nRaphaël"
+    form: |
+      Hello,
+
+      Thank you for your message. I'm currently out of office until [[date]] with limited access to email. For anything urgent, please reach out to [[contact]].
+
+      I'll get back to you as soon as I'm back.
+
+      Best regards,
+      Raphaël
 
   # Share a PR for review
   - trigger: ";rev"
-    replace: "Salut, peux-tu relire ma PR quand tu as un moment ? [LIEN]\nMerci d'avance pour ton retour."
+    replace: "Salut, peux-tu relire ma PR quand tu as un moment ? $|$\nMerci d'avance pour ton retour."
 
   # I'm on it / work in progress
   - trigger: ";wip"
@@ -47,7 +55,7 @@ matches:
 
   # Ask for clarification
   - trigger: ";clar"
-    replace: "Pour être sûr de bien comprendre, peux-tu me préciser [POINT] ?"
+    replace: "Pour être sûr de bien comprendre, peux-tu me préciser $|$ ?"
 
   # Politely decline a slot
   - trigger: ";nope"
@@ -55,11 +63,11 @@ matches:
 
   # Flag a blocker
   - trigger: ";blok"
-    replace: "Je suis bloqué sur [SUJET], j'aurais besoin d'un coup de main quand tu as un moment."
+    replace: "Je suis bloqué sur $|$, j'aurais besoin d'un coup de main quand tu as un moment."
 
   # Meeting recap
   - trigger: ";recap"
-    replace: "Pour résumer ce qu'on s'est dit : [POINTS]. N'hésite pas si j'ai oublié quelque chose."
+    replace: "Pour résumer ce qu'on s'est dit : $|$. N'hésite pas si j'ai oublié quelque chose."
 
   # Closing line
   - trigger: ";cu"
