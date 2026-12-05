@@ -6,7 +6,7 @@ argument-hint: [subject]
 
 ## Style
 
-- French unless asked otherwise. Title, then panels. No intro, no paragraph, no conclusion
+- English, every word on the page, unless the user asks otherwise. Title, then panels. No intro, no paragraph, no conclusion
 - One line = a label and its value or keys. Cut every word that does not change an action
 - Space Grotesk for titles and keycaps, Inter for text. Dark panels (#202227 → #15171a), radius 18px
 - Accents: blue #26467a for layer holds, coral #ff5a4e ring for new or important items

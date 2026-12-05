@@ -1,6 +1,7 @@
 # Global instructions
 
 ## Style
+- Everything in English (replies, code, docs, artifacts, commits, PRs) unless I ask otherwise.
 - Never use the em dash character. Use a colon, a comma, parentheses, or rephrase. Everywhere: replies, code, commits, PRs, docs.
 - Terse replies. No recap, no filler.
 
