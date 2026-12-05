@@ -1,6 +1,6 @@
 # espanso
 
-Text expansion, copied to espanso's config folder by `sync-config`.
+Text expansion, copied to espanso's config folder by `sync.sh`.
 `$|$` marks where the cursor lands.
 
 ## Pro (`pro.yml`)
@@ -8,7 +8,7 @@ Text expansion, copied to espanso's config folder by `sync-config`.
 | Trigger    | Expands to                         |
 | ---------- | ---------------------------------- |
 | `;mail`    | `arn@ibanfirst.com`                |
-| `;ooo`     | out-of-office auto-reply (English) |
+| `;ooo`     | out-of-office reply, form for date and contact |
 | `;rev`     | share a PR for review              |
 | `;wip`     | "I'm on it"                        |
 | `;done`    | "it's done"                        |
@@ -23,6 +23,16 @@ Text expansion, copied to espanso's config folder by `sync-config`.
 | `;blok`    | flag a blocker                     |
 | `;recap`   | meeting recap                      |
 | `;cu`      | closing line                       |
+
+## Perso (`perso.yml`)
+
+Not in git (the repo is public): the file lives only on this machine and `sync.sh` still copies it.
+
+| Trigger | Expands to             |
+| ------- | ---------------------- |
+| `;ange` | main personal Gmail    |
+| `;raph` | second personal Gmail  |
+| `;date` | today, `05/12/2026`    |
 
 ## SQL Snowflake (`sql.yml`)
 
@@ -59,15 +69,18 @@ Text expansion, copied to espanso's config folder by `sync-config`.
 | `;;rocket` 🚀 | `;;sparkle` ✨  | `;;bug` 🐛   | `;;fire` 🔥 | `;;check` ✅ |
 | ------------ | -------------- | ----------- | ---------- | ----------- |
 | `;;wrench` 🔧 | `;;recycle` ♻️ | `;;warn` ⚠️ | `;;memo` 📝 | `;;boom` 💥  |
+| `;;lipstick` 💄 | `;;lock` 🔒 |  |  |  |
 
 ### Teams (`@@`)
 
 | `@@up` 👍    | `@@down` 👎 | `@@ok` 👌   | `@@eyes` 👀 | `@@party` 🎉  |
 | ----------- | ---------- | ---------- | ---------- | ------------ |
 | `@@think` 🤔 | `@@pray` 🙏 | `@@clap` 👏 | `@@100` 💯  | `@@muscle` 💪 |
+| `@@wave` 👋 | `@@sweat` 😅 | `@@facepalm` 🤦 |  |  |
 
 ### Normal (`::`)
 
 | `::smile` 😄 | `::laugh` 😂 | `::wink` 😉 | `::cool` 😎   | `::love` 😍 |
 | ----------- | ----------- | ---------- | ------------ | ---------- |
-| `::wow` 😮   | `::sad` 😞   | `::cry` 😢  | `::heart` ❤️ |            |
+| `::wow` 😮   | `::sad` 😞   | `::cry` 😢  | `::heart` ❤️ | `::smirk` 😏 |
+| `::sleep` 😴 |  |  |  |  |
