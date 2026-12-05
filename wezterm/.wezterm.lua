@@ -19,11 +19,11 @@ config.use_fancy_tab_bar = false        -- the macOS fancy bar looks like a titl
 
 config.native_macos_fullscreen_mode = true
 -- ─── KEYBOARD ───────────────────────────────────────────────
--- Option must reach the shell as Meta, not as a compose key: that is what
--- fzf's Alt+C and zsh's Alt+B / Alt+F / Alt+. expect. Safe on this machine,
--- the macOS layout is ABC and the brackets come from the QMK LOWER layer.
+-- Left Option reaches the shell as Meta: fzf's Alt+C and zsh's Alt+B / Alt+F / Alt+.
+-- Right Option composes, so the French layout's { } [ ] | \ ~ come through: the
+-- keyboard sends them with right Option.
 config.send_composed_key_when_left_alt_is_pressed = false
-config.send_composed_key_when_right_alt_is_pressed = false
+config.send_composed_key_when_right_alt_is_pressed = true
 
 -- ─── PANES: split + navigation ──────────────────────────────
 local NVIM_CMD_R = '\x1b[114;9u'
