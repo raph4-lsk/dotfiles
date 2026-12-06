@@ -6,7 +6,7 @@ set -e
 # CONFIG
 # ────────────────────────────────────────────────────────────
 
-CONFIG_DIR="$HOME/raph_config"
+CONFIG_DIR="$HOME/raph/raph_config"
 
 echo ""
 echo "🔄 Syncing configs from $CONFIG_DIR..."

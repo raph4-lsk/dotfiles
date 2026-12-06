@@ -55,13 +55,13 @@ function lg {
 # ─── 📝 CONFIG FILE SHORTCUTS ───────────────────────────────
 # sourced, not executed: run as a script, sync.sh reloads its own subshell and
 # dies with it, so this shell never sees the new aliases
-alias sync='source ~/raph_config/sync.sh'
+alias sync='source ~/raph/raph_config/sync.sh'
 # every one of these opens the file in the REPO, never the copy under ~: the
 # copies are overwritten on the next sync, so edits there are lost silently
-alias config='nvim ~/raph_config/zsh/.zshrc'
-alias gconfig='nvim ~/raph_config/git/.gitconfig'
-alias confposh='nvim ~/raph_config/zsh/zash.omp.json'
-alias confvim='nvim ~/raph_config/nvim'
+alias config='nvim ~/raph/raph_config/zsh/.zshrc'
+alias gconfig='nvim ~/raph/raph_config/git/.gitconfig'
+alias confposh='nvim ~/raph/raph_config/zsh/zash.omp.json'
+alias confvim='nvim ~/raph/raph_config/nvim'
 
 # ─── 🔍 SEARCH & FIND ───────────────────────────────────────
 # fd and rg read .gitignore, so no manual venv/.git/node_modules excludes
@@ -69,7 +69,7 @@ alias ff='fd'                    # ff <name>    file by name
 alias fgrep='rg'                 # fgrep <txt>  search file contents
 
 # ─── 🧭 NAVIGATION ──────────────────────────────────────────
-# zoxide takes over `cd` entirely: `cd raph` jumps to ~/raph_config from
+# zoxide takes over `cd` entirely: `cd raph` jumps to ~/raph/raph_config from
 # anywhere, while `cd ..`, `cd -` and `cd /abs/path` keep their usual meaning.
 # `cdi` opens an fzf picker over the ranked matches.
 eval "$(zoxide init zsh --cmd cd)"
