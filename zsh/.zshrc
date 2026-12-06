@@ -202,7 +202,7 @@ flog() {
 
 # one letter, it is the most used of the four. The pick is printed and copied.
 # A leading number keeps only that column: `docker ps | f 1` copies the id.
-f() {
+f() (
   local field pick
   if [[ $1 == <-> ]]; then
     field=$1
@@ -212,7 +212,7 @@ f() {
   [[ -n $field ]] && pick=$(awk -v n="$field" '{print $n}' <<< "$pick")
   print -r -- "$pick"
   print -rn -- "$pick" | pbcopy
-}
+)
 
 # common lists piped into f, each copies the useful part
 alias fls='ls | f'
@@ -390,8 +390,9 @@ autoload -Uz compinit && compinit -u
 
 # Selection menu on Tab
 zstyle ':completion:*' menu select
-# Case-insensitive completion
-zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+# Case-insensitive prefix first, then anywhere in the word:
+# `g co fzf<Tab>` finds config/fzf-copy-pick
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'm:{a-z}={A-Z} l:|=* r:|=*'
 alias fz='open /Applications/FileZilla.app'
 
 alias db='open /Applications/DBeaver.app'
