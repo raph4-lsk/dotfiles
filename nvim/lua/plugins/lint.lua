@@ -1,10 +1,8 @@
 return {
   "mfussenegger/nvim-lint",
-  opts = {
-    linters = {
-      ["markdownlint-cli2"] = {
-        args = { "--config", vim.fn.stdpath("config") .. "/.markdownlint.yaml", "-" },
-      },
-    },
-  },
+  opts = function(_, opts)
+    opts.linters_by_ft = opts.linters_by_ft or {}
+    opts.linters_by_ft.markdown = {}
+    opts.linters_by_ft["markdown.mdx"] = {}
+  end,
 }
