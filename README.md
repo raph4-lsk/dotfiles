@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal macOS config. `sync-config` copies everything into place.
+Personal macOS config. `sync` copies everything into place.
 
 ## Text
 

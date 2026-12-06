@@ -1,6 +1,6 @@
 # direnv
 
-`direnv.toml`, copied to `~/.config/direnv/` by `sync-config`. Only errors are printed.
+`direnv.toml`, copied to `~/.config/direnv/` by `sync`. Only errors are printed.
 
 | Command        | Does                              |
 | -------------- | --------------------------------- |

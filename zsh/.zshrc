@@ -55,7 +55,7 @@ function lg {
 # ─── 📝 CONFIG FILE SHORTCUTS ───────────────────────────────
 # sourced, not executed: run as a script, sync.sh reloads its own subshell and
 # dies with it, so this shell never sees the new aliases
-alias sync-config='source ~/raph_config/sync.sh'
+alias sync='source ~/raph_config/sync.sh'
 # every one of these opens the file in the REPO, never the copy under ~: the
 # copies are overwritten on the next sync, so edits there are lost silently
 alias config='nvim ~/raph_config/zsh/.zshrc'
