@@ -6,8 +6,7 @@ set -e
 # CONFIG
 # ────────────────────────────────────────────────────────────
 
-# the folder this script lives in, wherever the repo is cloned
-CONFIG_DIR="${0:A:h}"
+CONFIG_DIR="$HOME/raph/raph_config"
 
 echo ""
 echo "🔄 Syncing configs from $CONFIG_DIR..."
@@ -229,6 +228,9 @@ else
     echo "⚠️  Zoxide not installed, skipped"
 
 fi
+
+# ─── RELOAD ZSH ─────────────────────────────────────────────
+source "$HOME/.zshrc"
 
 echo ""
 echo "🚀 All configs synced successfully!"
