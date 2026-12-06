@@ -96,18 +96,51 @@ end)
 local HOME = os.getenv('HOME')
 local PROJECT_ROOTS = { HOME .. '/ibanfirst', HOME .. '/raph' }
 
+-- Tokyo Night night palette
+local C = {
+  bg = '#1a1b26', fg = '#c0caf5', dim = '#565f89',
+  blue = '#7aa2f7', green = '#9ece6a', dark = '#16161e',
+}
+local ICON = {
+  terminal = '\u{f489}', folder = '\u{f07b}', clock = '\u{f017}',
+  arrow = '\u{e0b0}', active = '●', idle = '○',
+}
+
+local function is_open(name)
+  for _, open in ipairs(mux.get_workspace_names()) do
+    if open == name then return true end
+  end
+  return false
+end
+
+-- folder icon, parent dimmed, name bold, green dot when already open
+local function project_label(path)
+  local parent, name = path:sub(#HOME + 2):match('^(.*/)([^/]+)$')
+  return wezterm.format {
+    { Foreground = { Color = C.blue } }, { Text = ICON.folder .. '  ' },
+    { Foreground = { Color = C.dim } }, { Text = parent },
+    { Foreground = { Color = C.fg } }, { Attribute = { Intensity = 'Bold' } }, { Text = name },
+    'ResetAttributes',
+    { Foreground = { Color = C.green } }, { Text = is_open(name) and ('  ' .. ICON.active) or '' },
+  }
+end
+
 local function list_projects()
-  local projects, seen = {}, {}
+  local paths, seen = {}, {}
   for _, root in ipairs(PROJECT_ROOTS) do
     for _, git_dir in ipairs(wezterm.glob(root .. '/*/.git')) do
       local path = git_dir:gsub('/%.git$', '')
       if not seen[path] then
         seen[path] = true
-        table.insert(projects, { id = path, label = path:sub(#HOME + 2) })
+        table.insert(paths, path)
       end
     end
   end
-  table.sort(projects, function(a, b) return a.label < b.label end)
+  table.sort(paths)
+  local projects = {}
+  for _, path in ipairs(paths) do
+    table.insert(projects, { id = path, label = project_label(path) })
+  end
   return projects
 end
 
@@ -138,10 +171,22 @@ local function panes_of_workspace(name)
   return pane_ids
 end
 
-local function workspace_choices()
+-- filled green dot and bold for the active session, empty dot for the others
+local function workspace_choices(window)
+  local active = window:active_workspace()
   local choices = {}
   for _, name in ipairs(mux.get_workspace_names()) do
-    table.insert(choices, { id = name, label = name })
+    local is_active = name == active
+    table.insert(choices, {
+      id = name,
+      label = wezterm.format {
+        { Foreground = { Color = is_active and C.green or C.dim } },
+        { Text = (is_active and ICON.active or ICON.idle) .. '  ' },
+        { Foreground = { Color = is_active and C.fg or C.dim } },
+        { Attribute = { Intensity = is_active and 'Bold' or 'Normal' } },
+        { Text = name },
+      },
+    })
   end
   return choices
 end
@@ -177,7 +222,7 @@ local switch_session = wezterm.action_callback(function(window, pane)
   window:perform_action(act.InputSelector {
     title = 'Switch session',
     fuzzy = true,
-    choices = workspace_choices(),
+    choices = workspace_choices(window),
     action = wezterm.action_callback(function(win, p, name)
       if name then win:perform_action(act.SwitchToWorkspace { name = name }, p) end
     end),
@@ -188,7 +233,7 @@ local close_session = wezterm.action_callback(function(window, pane)
   window:perform_action(act.InputSelector {
     title = 'Close session (Esc cancels)',
     fuzzy = true,
-    choices = workspace_choices(),
+    choices = workspace_choices(window),
     action = wezterm.action_callback(function(win, p, name)
       if not name then return end
       local names = mux.get_workspace_names()
@@ -217,22 +262,36 @@ table.insert(config.keys, { key = 'e', mods = 'CMD',       action = close_sessio
 -- no tabs: a stray CMD+t would open a tab the hidden tab list never shows
 table.insert(config.keys, { key = 't', mods = 'CMD',       action = act.DisableDefaultAssignment })
 
--- The tab bar stays, at the top, as a status line: the active workspace and
--- how many are open, never the tabs themselves.
+-- The tab bar stays, at the top, as a status line: every open session, the
+-- active one as a blue pill, and the time on the right. Never the tabs.
 config.hide_tab_bar_if_only_one_tab = false
 config.tab_bar_at_bottom = false
 config.show_tabs_in_tab_bar = false
 config.show_new_tab_button_in_tab_bar = false
+config.colors.tab_bar = { background = C.bg }
 
 wezterm.on('update-status', function(window)
-  local count = #mux.get_workspace_names()
-  window:set_left_status(wezterm.format {
-    { Foreground = { Color = '#7aa2f7' } },
-    { Attribute = { Intensity = 'Bold' } },
-    { Text = '  ' .. window:active_workspace() },
-    'ResetAttributes',
-    { Foreground = { Color = '#565f89' } },
-    { Text = count > 1 and ('  ·  ' .. count .. ' sessions') or '' },
+  local active = window:active_workspace()
+  local cells = {}
+  local function add(fg, bg, text, bold)
+    table.insert(cells, { Foreground = { Color = fg } })
+    table.insert(cells, { Background = { Color = bg } })
+    table.insert(cells, { Attribute = { Intensity = bold and 'Bold' or 'Normal' } })
+    table.insert(cells, { Text = text })
+  end
+  for _, name in ipairs(mux.get_workspace_names()) do
+    if name == active then
+      add(C.dark, C.blue, ' ' .. ICON.terminal .. ' ' .. name .. ' ', true)
+      add(C.blue, C.bg, ICON.arrow)
+    else
+      add(C.dim, C.bg, '  ' .. name .. ' ')
+    end
+  end
+  window:set_left_status(wezterm.format(cells))
+  window:set_right_status(wezterm.format {
+    { Foreground = { Color = C.dim } },
+    { Background = { Color = C.bg } },
+    { Text = ICON.clock .. ' ' .. wezterm.strftime('%H:%M') .. '  ' },
   })
 end)
 
