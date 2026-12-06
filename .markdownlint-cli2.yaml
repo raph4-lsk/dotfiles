@@ -7,3 +7,7 @@ config:
   MD025: false
   # first-line-heading: skill files start with YAML frontmatter, not a heading.
   MD041: false
+  # table-column-style: prettier owns table alignment.
+  MD060: false
+  # no-bare-urls: bare links read fine and render as links on GitHub.
+  MD034: false
