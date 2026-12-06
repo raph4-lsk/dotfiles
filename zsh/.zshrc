@@ -390,8 +390,9 @@ autoload -Uz compinit && compinit -u
 
 # Selection menu on Tab
 zstyle ':completion:*' menu select
-# Case-insensitive completion
-zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+# Case-insensitive prefix first, then anywhere in the word:
+# `g co fzf<Tab>` finds config/fzf-copy-pick
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'm:{a-z}={A-Z} l:|=* r:|=*'
 alias fz='open /Applications/FileZilla.app'
 
 alias db='open /Applications/DBeaver.app'
