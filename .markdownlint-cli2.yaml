@@ -11,3 +11,5 @@ config:
   MD060: false
   # no-bare-urls: bare links read fine and render as links on GitHub.
   MD034: false
+  # no-inline-html: badges, <details> and <kbd> are common in READMEs.
+  MD033: false
