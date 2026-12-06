@@ -200,8 +200,30 @@ flog() {
   [ -n "$sha" ] && print -n "$sha" | pbcopy && echo "📋 $sha copied"
 }
 
-# one letter, it is the most used of the four
-alias f='fzf'
+# one letter, it is the most used of the four. The pick is printed and copied.
+# A leading number keeps only that column: `docker ps | f 1` copies the id.
+f() {
+  local field pick
+  if [[ $1 == <-> ]]; then
+    field=$1
+    shift
+  fi
+  pick=$(fzf "$@") || return
+  [[ -n $field ]] && pick=$(awk -v n="$field" '{print $n}' <<< "$pick")
+  print -r -- "$pick"
+  print -rn -- "$pick" | pbcopy
+}
+
+# common lists piped into f, each copies the useful part
+alias fls='ls | f'
+alias falias='alias | f'
+alias ffile='fd --type f --hidden --exclude .git | f'
+alias fdir='fd --type d --hidden --exclude .git | f'
+alias fgs='git status -s | f 2'
+alias fdk='docker ps | sed 1d | f 1'
+alias fdi='docker images | sed 1d | f 3'
+alias fport='lsof -i -P | grep LISTEN | f 2'
+alias fbrew='brew list | f'
 
 # ─── 🧰 MODERN CLI ──────────────────────────────────────────
 alias ls='eza --group-directories-first'
