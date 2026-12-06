@@ -202,7 +202,7 @@ flog() {
 
 # one letter, it is the most used of the four. The pick is printed and copied.
 # A leading number keeps only that column: `docker ps | f 1` copies the id.
-f() {
+f() (
   local field pick
   if [[ $1 == <-> ]]; then
     field=$1
@@ -212,7 +212,7 @@ f() {
   [[ -n $field ]] && pick=$(awk -v n="$field" '{print $n}' <<< "$pick")
   print -r -- "$pick"
   print -rn -- "$pick" | pbcopy
-}
+)
 
 # common lists piped into f, each copies the useful part
 alias fls='ls | f'
