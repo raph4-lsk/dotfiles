@@ -1,6 +1,6 @@
 # wezterm
 
-`.wezterm.lua`, copied to `~/.wezterm.lua` by `sync-config`. Tokyo Night, JetBrainsMono NF 14,
+`.wezterm.lua`, copied to `~/.wezterm.lua` by `sync`. Tokyo Night, JetBrainsMono NF 14,
 fullscreen at launch.
 
 | Key             | Does                               |

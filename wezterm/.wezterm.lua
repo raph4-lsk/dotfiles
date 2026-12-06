@@ -14,7 +14,6 @@ config.window_decorations = 'TITLE|RESIZE'
 -- bottom must not be 0: the window height is rarely an exact multiple of the cell
 -- height, and with nothing to absorb the remainder the last row gets clipped
 config.window_padding = { left = 8, right = 8, top = 8, bottom = 8 }
-config.hide_tab_bar_if_only_one_tab = true
 config.use_fancy_tab_bar = false        -- the macOS fancy bar looks like a title bar
 
 config.native_macos_fullscreen_mode = true
@@ -69,8 +68,12 @@ config.inactive_pane_hsb = { saturation = 0.8, brightness = 0.6 }
 
 -- Fullscreen at launch: no config option does this, the gui-startup hook is required
 local mux = wezterm.mux
+-- The first workspace takes the name of the folder WezTerm opens in, not "default"
 wezterm.on('gui-startup', function(cmd)
-  local _, _, window = mux.spawn_window(cmd or {})
+  local spawn = cmd or {}
+  spawn.workspace = (spawn.cwd or wezterm.home_dir):match('[^/]+$')
+  local _, _, window = mux.spawn_window(spawn)
+  mux.set_active_workspace(spawn.workspace)
   window:gui_window():toggle_fullscreen()
 end)
 
@@ -82,6 +85,214 @@ wezterm.on('window-focus-changed', function(window)
   if not window:get_dimensions().is_full_screen then
     window:toggle_fullscreen()
   end
+end)
+
+-- ─── WORKSPACES: one Claude Code session per project ───────
+-- One window, no tabs: each project is a workspace named after its folder.
+--   CMD+o        open a project (creates it, or goes back to it)
+--   CMD+n        new free session, named by hand, in the current folder
+--   CMD+s        switch session
+--   CMD+e        exit a session without going to it (Esc cancels)
+local HOME = os.getenv('HOME')
+local PROJECT_ROOTS = { HOME .. '/ibanfirst', HOME .. '/raph' }
+
+-- Tokyo Night night palette
+local C = {
+  bg = '#1a1b26', fg = '#c0caf5', dim = '#565f89',
+  blue = '#7aa2f7', green = '#9ece6a', dark = '#16161e',
+}
+local ICON = {
+  terminal = '\u{f489}', folder = '\u{f07b}', clock = '\u{f017}',
+  arrow = '\u{e0b0}', active = '●', idle = '○',
+}
+
+local function is_open(name)
+  for _, open in ipairs(mux.get_workspace_names()) do
+    if open == name then return true end
+  end
+  return false
+end
+
+-- folder icon, parent dimmed, name bold, green dot when already open
+local function project_label(path)
+  local parent, name = path:sub(#HOME + 2):match('^(.*/)([^/]+)$')
+  return wezterm.format {
+    { Foreground = { Color = C.blue } }, { Text = ICON.folder .. '  ' },
+    { Foreground = { Color = C.dim } }, { Text = parent },
+    { Foreground = { Color = C.fg } }, { Attribute = { Intensity = 'Bold' } }, { Text = name },
+    'ResetAttributes',
+    { Foreground = { Color = C.green } }, { Text = is_open(name) and ('  ' .. ICON.active) or '' },
+  }
+end
+
+local function list_projects()
+  local paths, seen = {}, {}
+  for _, root in ipairs(PROJECT_ROOTS) do
+    for _, git_dir in ipairs(wezterm.glob(root .. '/*/.git')) do
+      local path = git_dir:gsub('/%.git$', '')
+      if not seen[path] then
+        seen[path] = true
+        table.insert(paths, path)
+      end
+    end
+  end
+  table.sort(paths)
+  local projects = {}
+  for _, path in ipairs(paths) do
+    table.insert(projects, { id = path, label = project_label(path) })
+  end
+  return projects
+end
+
+-- Claude Code keeps a project's conversations in ~/.claude/projects/<path with
+-- every non-alphanumeric character turned into a dash>
+local function has_claude_conversation(path)
+  local dir = HOME .. '/.claude/projects/' .. path:gsub('[^%w]', '-')
+  return #wezterm.glob(dir .. '/*.jsonl') > 0
+end
+
+local function claude_command(path)
+  local claude = has_claude_conversation(path) and 'claude --continue' or 'claude'
+  -- the shell stays once Claude exits, so the workspace survives
+  return { '/bin/zsh', '-lic', claude .. '; exec zsh' }
+end
+
+local function panes_of_workspace(name)
+  local pane_ids = {}
+  for _, mux_window in ipairs(mux.all_windows()) do
+    if mux_window:get_workspace() == name then
+      for _, tab in ipairs(mux_window:tabs()) do
+        for _, p in ipairs(tab:panes()) do
+          table.insert(pane_ids, tostring(p:pane_id()))
+        end
+      end
+    end
+  end
+  return pane_ids
+end
+
+-- filled green dot and bold for the active session, empty dot for the others
+local function workspace_choices(window)
+  local active = window:active_workspace()
+  local choices = {}
+  for _, name in ipairs(mux.get_workspace_names()) do
+    local is_active = name == active
+    table.insert(choices, {
+      id = name,
+      label = wezterm.format {
+        { Foreground = { Color = is_active and C.green or C.dim } },
+        { Text = (is_active and ICON.active or ICON.idle) .. '  ' },
+        { Foreground = { Color = is_active and C.fg or C.dim } },
+        { Attribute = { Intensity = is_active and 'Bold' or 'Normal' } },
+        { Text = name },
+      },
+    })
+  end
+  return choices
+end
+
+local open_project = wezterm.action_callback(function(window, pane)
+  window:perform_action(act.InputSelector {
+    title = 'Open a project',
+    fuzzy = true,
+    choices = list_projects(),
+    action = wezterm.action_callback(function(win, p, path)
+      if not path then return end
+      win:perform_action(act.SwitchToWorkspace {
+        name = path:match('[^/]+$'),
+        spawn = { cwd = path, args = claude_command(path) },
+      }, p)
+    end),
+  }, pane)
+end)
+
+local new_session = act.PromptInputLine {
+  description = 'New session name',
+  action = wezterm.action_callback(function(window, pane, name)
+    if not name or name == '' then return end
+    local cwd = pane:get_current_working_dir()
+    window:perform_action(act.SwitchToWorkspace {
+      name = name,
+      spawn = { cwd = cwd and cwd.file_path or HOME },
+    }, pane)
+  end),
+}
+
+local switch_session = wezterm.action_callback(function(window, pane)
+  window:perform_action(act.InputSelector {
+    title = 'Switch session',
+    fuzzy = true,
+    choices = workspace_choices(window),
+    action = wezterm.action_callback(function(win, p, name)
+      if name then win:perform_action(act.SwitchToWorkspace { name = name }, p) end
+    end),
+  }, pane)
+end)
+
+local close_session = wezterm.action_callback(function(window, pane)
+  window:perform_action(act.InputSelector {
+    title = 'Close session (Esc cancels)',
+    fuzzy = true,
+    choices = workspace_choices(window),
+    action = wezterm.action_callback(function(win, p, name)
+      if not name then return end
+      local names = mux.get_workspace_names()
+      if #names < 2 then
+        win:toast_notification('WezTerm', 'Last session, nothing to switch to', nil, 3000)
+        return
+      end
+      if name == win:active_workspace() then
+        local other = names[1] == name and names[2] or names[1]
+        win:perform_action(act.SwitchToWorkspace { name = other }, p)
+      end
+      -- the Lua API cannot kill a pane, the CLI can
+      for _, pane_id in ipairs(panes_of_workspace(name)) do
+        wezterm.run_child_process {
+          wezterm.executable_dir .. '/wezterm', 'cli', 'kill-pane', '--pane-id', pane_id,
+        }
+      end
+    end),
+  }, pane)
+end)
+
+table.insert(config.keys, { key = 'o', mods = 'CMD',       action = open_project })
+table.insert(config.keys, { key = 'n', mods = 'CMD',       action = new_session })
+table.insert(config.keys, { key = 's', mods = 'CMD',       action = switch_session })
+table.insert(config.keys, { key = 'e', mods = 'CMD',       action = close_session })
+-- no tabs: a stray CMD+t would open a tab the hidden tab list never shows
+table.insert(config.keys, { key = 't', mods = 'CMD',       action = act.DisableDefaultAssignment })
+
+-- The tab bar stays, at the top, as a status line: every open session, the
+-- active one as a blue pill, and the time on the right. Never the tabs.
+config.hide_tab_bar_if_only_one_tab = false
+config.tab_bar_at_bottom = false
+config.show_tabs_in_tab_bar = false
+config.show_new_tab_button_in_tab_bar = false
+config.colors.tab_bar = { background = C.bg }
+
+wezterm.on('update-status', function(window)
+  local active = window:active_workspace()
+  local cells = {}
+  local function add(fg, bg, text, bold)
+    table.insert(cells, { Foreground = { Color = fg } })
+    table.insert(cells, { Background = { Color = bg } })
+    table.insert(cells, { Attribute = { Intensity = bold and 'Bold' or 'Normal' } })
+    table.insert(cells, { Text = text })
+  end
+  for _, name in ipairs(mux.get_workspace_names()) do
+    if name == active then
+      add(C.dark, C.blue, ' ' .. ICON.terminal .. ' ' .. name .. ' ', true)
+      add(C.blue, C.bg, ICON.arrow)
+    else
+      add(C.dim, C.bg, '  ' .. name .. ' ')
+    end
+  end
+  window:set_left_status(wezterm.format(cells))
+  window:set_right_status(wezterm.format {
+    { Foreground = { Color = C.dim } },
+    { Background = { Color = C.bg } },
+    { Text = ICON.clock .. ' ' .. wezterm.strftime('%H:%M') .. '  ' },
+  })
 end)
 
 return config

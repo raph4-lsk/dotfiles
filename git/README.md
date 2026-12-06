@@ -1,6 +1,6 @@
 # git
 
-`.gitconfig`, copied to `~/.gitconfig` by `sync-config`. Used through the `g` alias.
+`.gitconfig`, copied to `~/.gitconfig` by `sync`. Used through the `g` alias.
 
 | Command                        | Does                                          |
 | ------------------------------ | --------------------------------------------- |

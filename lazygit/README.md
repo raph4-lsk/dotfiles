@@ -1,6 +1,6 @@
 # lazygit
 
-`config.yml`, copied to `~/Library/Application Support/lazygit/` by `sync-config`.
+`config.yml`, copied to `~/Library/Application Support/lazygit/` by `sync`.
 
 | Key         | Does                                          |
 | ----------- | --------------------------------------------- |

@@ -1,6 +1,6 @@
 # zsh
 
-`.zshrc` and the oh-my-posh theme, copied into place by `sync-config`.
+`.zshrc` and the oh-my-posh theme, copied into place by `sync`.
 
 | Alias                                         | Does                                  |
 | --------------------------------------------- | ------------------------------------- |
@@ -8,7 +8,7 @@
 | `py`                                          | `python3.12`                          |
 | `reload`                                      | reload `.zshrc`                       |
 | `back`                                        | previous folder                       |
-| `sync-config`                                 | copy this repo into place             |
+| `sync`                                        | copy this repo into place             |
 | `config` / `gconfig` / `confposh` / `confvim` | edit zsh / git / prompt / nvim config |
 | `cc` / `cce`                                  | claude / claude with `.env` loaded    |
 | `fz` / `db`                                   | FileZilla / DBeaver                   |

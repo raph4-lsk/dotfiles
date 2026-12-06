@@ -1,6 +1,6 @@
 # nvim
 
-LazyVim, copied to `~/.config/nvim/` by `sync-config`. Leader is `␣`, press it alone to list
+LazyVim, copied to `~/.config/nvim/` by `sync`. Leader is `␣`, press it alone to list
 everything. Files auto-save.
 
 ## Files and buffers
