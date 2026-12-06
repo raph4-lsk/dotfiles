@@ -94,7 +94,7 @@ end)
 --   CMD+s        switch session
 --   CMD+e        exit a session without going to it (Esc cancels)
 local HOME = os.getenv('HOME')
-local PROJECT_ROOTS = { HOME .. '/ibanfirst', HOME .. '/raph', HOME .. '/raph/orienta' }
+local PROJECT_ROOTS = { HOME .. '/ibanfirst', HOME .. '/raph' }
 
 local function list_projects()
   local projects, seen = {}, {}
