@@ -90,8 +90,7 @@ end)
 -- ─── WORKSPACES: one Claude Code session per project ───────
 -- One window, no tabs: each project is a workspace named after its folder.
 --   CMD+o        open a project (creates it, or goes back to it)
---   CMD+n        new free session, named by hand, in the current folder
---   CMD+s        switch session
+--   CMD+i        switch session
 --   CMD+e        exit a session without going to it (Esc cancels)
 local HOME = os.getenv('HOME')
 local PROJECT_ROOTS = { HOME .. '/ibanfirst', HOME .. '/raph' }
@@ -206,18 +205,6 @@ local open_project = wezterm.action_callback(function(window, pane)
   }, pane)
 end)
 
-local new_session = act.PromptInputLine {
-  description = 'New session name',
-  action = wezterm.action_callback(function(window, pane, name)
-    if not name or name == '' then return end
-    local cwd = pane:get_current_working_dir()
-    window:perform_action(act.SwitchToWorkspace {
-      name = name,
-      spawn = { cwd = cwd and cwd.file_path or HOME },
-    }, pane)
-  end),
-}
-
 local switch_session = wezterm.action_callback(function(window, pane)
   window:perform_action(act.InputSelector {
     title = 'Switch session',
@@ -256,21 +243,22 @@ local close_session = wezterm.action_callback(function(window, pane)
 end)
 
 table.insert(config.keys, { key = 'o', mods = 'CMD',       action = open_project })
-table.insert(config.keys, { key = 'n', mods = 'CMD',       action = new_session })
-table.insert(config.keys, { key = 's', mods = 'CMD',       action = switch_session })
+table.insert(config.keys, { key = 'i', mods = 'CMD',       action = switch_session })
 table.insert(config.keys, { key = 'e', mods = 'CMD',       action = close_session })
--- no tabs: a stray CMD+t would open a tab the hidden tab list never shows
+-- no tabs and one window: CMD+t and CMD+n would open what the bar never shows
 table.insert(config.keys, { key = 't', mods = 'CMD',       action = act.DisableDefaultAssignment })
+table.insert(config.keys, { key = 'n', mods = 'CMD',       action = act.DisableDefaultAssignment })
 
 -- The tab bar stays, at the top, as a status line: every open session, the
--- active one as a blue pill, and the time on the right. Never the tabs.
+-- active one as a blue pill, then the active pane's folder and the time on the
+-- right. Never the tabs.
 config.hide_tab_bar_if_only_one_tab = false
 config.tab_bar_at_bottom = false
 config.show_tabs_in_tab_bar = false
 config.show_new_tab_button_in_tab_bar = false
 config.colors.tab_bar = { background = C.bg }
 
-wezterm.on('update-status', function(window)
+wezterm.on('update-status', function(window, pane)
   local active = window:active_workspace()
   local cells = {}
   local function add(fg, bg, text, bold)
@@ -288,10 +276,13 @@ wezterm.on('update-status', function(window)
     end
   end
   window:set_left_status(wezterm.format(cells))
+  local cwd = pane:get_current_working_dir()
+  local folder = cwd and cwd.file_path:gsub('/$', ''):gsub('^' .. HOME, '~') or ''
   window:set_right_status(wezterm.format {
-    { Foreground = { Color = C.dim } },
     { Background = { Color = C.bg } },
-    { Text = ICON.clock .. ' ' .. wezterm.strftime('%H:%M') .. '  ' },
+    { Foreground = { Color = C.blue } }, { Text = ICON.folder .. ' ' },
+    { Foreground = { Color = C.fg } }, { Text = folder .. '   ' },
+    { Foreground = { Color = C.dim } }, { Text = ICON.clock .. ' ' .. wezterm.strftime('%H:%M') .. '  ' },
   })
 end)
 
