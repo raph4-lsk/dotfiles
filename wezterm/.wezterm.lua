@@ -74,6 +74,7 @@ wezterm.on('gui-startup', function(cmd)
   spawn.workspace = (spawn.cwd or wezterm.home_dir):match('[^/]+$')
   local _, _, window = mux.spawn_window(spawn)
   mux.set_active_workspace(spawn.workspace)
+  wezterm.GLOBAL.startup_workspace = spawn.workspace
   window:gui_window():toggle_fullscreen()
 end)
 
@@ -171,10 +172,28 @@ local function panes_of_workspace(name)
 end
 
 -- filled green dot and bold for the active session, empty dot for the others
+-- the startup terminal is not a session: hidden from the bar and the lists
+-- unless it is the one on screen, where it shows as ~
+local function is_startup(name)
+  return name == wezterm.GLOBAL.startup_workspace
+end
+
+local function visible_sessions(active)
+  local names = {}
+  for _, name in ipairs(mux.get_workspace_names()) do
+    if not is_startup(name) or name == active then table.insert(names, name) end
+  end
+  return names
+end
+
+local function session_label(name)
+  return is_startup(name) and '~' or name
+end
+
 local function workspace_choices(window)
   local active = window:active_workspace()
   local choices = {}
-  for _, name in ipairs(mux.get_workspace_names()) do
+  for _, name in ipairs(visible_sessions(active)) do
     local is_active = name == active
     table.insert(choices, {
       id = name,
@@ -183,7 +202,7 @@ local function workspace_choices(window)
         { Text = (is_active and ICON.active or ICON.idle) .. '  ' },
         { Foreground = { Color = is_active and C.fg or C.dim } },
         { Attribute = { Intensity = is_active and 'Bold' or 'Normal' } },
-        { Text = name },
+        { Text = session_label(name) },
       },
     })
   end
@@ -230,7 +249,8 @@ local close_session = wezterm.action_callback(function(window, pane)
       end
       if name == win:active_workspace() then
         local other = names[1] == name and names[2] or names[1]
-        win:perform_action(act.SwitchToWorkspace { name = other }, p)
+        -- p is the list's own pane, already gone: use the window's real one
+        win:perform_action(act.SwitchToWorkspace { name = other }, win:active_pane())
       end
       -- the Lua API cannot kill a pane, the CLI can
       for _, pane_id in ipairs(panes_of_workspace(name)) do
@@ -267,12 +287,12 @@ wezterm.on('update-status', function(window, pane)
     table.insert(cells, { Attribute = { Intensity = bold and 'Bold' or 'Normal' } })
     table.insert(cells, { Text = text })
   end
-  for _, name in ipairs(mux.get_workspace_names()) do
+  for _, name in ipairs(visible_sessions(active)) do
     if name == active then
-      add(C.dark, C.blue, ' ' .. ICON.terminal .. ' ' .. name .. ' ', true)
+      add(C.dark, C.blue, ' ' .. ICON.terminal .. ' ' .. session_label(name) .. ' ', true)
       add(C.blue, C.bg, ICON.arrow)
     else
-      add(C.dim, C.bg, '  ' .. name .. ' ')
+      add(C.dim, C.bg, '  ' .. session_label(name) .. ' ')
     end
   end
   window:set_left_status(wezterm.format(cells))
