@@ -190,10 +190,11 @@ local function session_label(name)
   return is_startup(name) and '~' or name
 end
 
-local function workspace_choices(window)
+local function workspace_choices(window, skip)
   local active = window:active_workspace()
   local choices = {}
   for _, name in ipairs(visible_sessions(active)) do
+    if skip and skip[name] then goto continue end
     local is_active = name == active
     table.insert(choices, {
       id = name,
@@ -205,6 +206,7 @@ local function workspace_choices(window)
         { Text = session_label(name) },
       },
     })
+    ::continue::
   end
   return choices
 end
@@ -235,22 +237,29 @@ local switch_session = wezterm.action_callback(function(window, pane)
   }, pane)
 end)
 
-local close_session = wezterm.action_callback(function(window, pane)
+-- Enter closes the highlighted session and the list comes back without it, so
+-- several can go in a row. Esc leaves the list.
+-- closed: names already killed, kept out of the list while their panes die
+local function close_picker(window, closed)
+  local choices = workspace_choices(window, closed)
+  if #choices == 0 then return end
   window:perform_action(act.InputSelector {
-    title = 'Close session (Esc cancels)',
+    title = 'Close session (Enter closes, Esc leaves)',
     fuzzy = true,
-    choices = workspace_choices(window),
-    action = wezterm.action_callback(function(win, p, name)
+    choices = choices,
+    action = wezterm.action_callback(function(win, _, name)
       if not name then return end
-      local names = mux.get_workspace_names()
-      if #names < 2 then
+      local remaining = {}
+      for _, other in ipairs(mux.get_workspace_names()) do
+        if other ~= name and not closed[other] then table.insert(remaining, other) end
+      end
+      if #remaining == 0 then
         win:toast_notification('WezTerm', 'Last session, nothing to switch to', nil, 3000)
         return
       end
       if name == win:active_workspace() then
-        local other = names[1] == name and names[2] or names[1]
-        -- p is the list's own pane, already gone: use the window's real one
-        win:perform_action(act.SwitchToWorkspace { name = other }, win:active_pane())
+        -- the list's own pane is already gone: use the window's real one
+        win:perform_action(act.SwitchToWorkspace { name = remaining[1] }, win:active_pane())
       end
       -- the Lua API cannot kill a pane, the CLI can
       for _, pane_id in ipairs(panes_of_workspace(name)) do
@@ -258,8 +267,15 @@ local close_session = wezterm.action_callback(function(window, pane)
           wezterm.executable_dir .. '/wezterm', 'cli', 'kill-pane', '--pane-id', pane_id,
         }
       end
+      closed[name] = true
+      -- let the switch settle before the list opens again
+      wezterm.time.call_after(0.1, function() close_picker(win, closed) end)
     end),
-  }, pane)
+  }, window:active_pane())
+end
+
+local close_session = wezterm.action_callback(function(window)
+  close_picker(window, {})
 end)
 
 table.insert(config.keys, { key = 'o', mods = 'CMD',       action = open_project })
