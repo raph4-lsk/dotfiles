@@ -152,7 +152,7 @@ local function has_claude_conversation(path)
 end
 
 local function claude_command(path)
-  local claude = has_claude_conversation(path) and 'claude --continue' or 'claude'
+  local claude = has_claude_conversation(path) and 'claude --chrome --continue' or 'claude --chrome'
   -- the shell stays once Claude exits, so the workspace survives
   return { '/bin/zsh', '-lic', claude .. '; exec zsh' }
 end
