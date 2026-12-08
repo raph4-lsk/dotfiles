@@ -20,3 +20,7 @@
 - PR bodies: English, **Context** and **Solution** bold, short bullets, bold instead of backticks, no Notes section. One GitHub alert line only when the reviewer must act. Closes #n when it resolves an issue.
 - Never commit CLAUDE.md, `.claude/` or env files.
 - gh accounts: `arn_ibf` for iBanFirst repos (iBF-Data), `raph4-lsk` for personal repos, then switch back to `arn_ibf`.
+
+## nao stories
+- Edit a nao Cloud story by changing its code directly (`app.jsx`, `app.css`, `components/*`) through `story.previewCustomStoryFiles` then `story.saveCustomStoryFiles`, never by prompting the nao agent to change the story.
+- Only exception: SQL. A story's queries can only be created by the agent's `execute_sql` in the story's own chat, as no API edits them. Then ask the agent to run the given SQL and reply with the query id, nothing else, and wire the id into `app.jsx` yourself.
