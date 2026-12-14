@@ -151,10 +151,22 @@ local function has_claude_conversation(path)
   return #wezterm.glob(dir .. '/*.jsonl') > 0
 end
 
+-- --ide connects to the project's Neovim (claudecode.nvim), whose server must
+-- be up first: hence the pause
 local function claude_command(path)
-  local claude = has_claude_conversation(path) and 'claude --chrome --continue' or 'claude --chrome'
+  local flags = has_claude_conversation(path) and ' --chrome --ide --continue' or ' --chrome --ide'
   -- the shell stays once Claude exits, so the workspace survives
-  return { '/bin/zsh', '-lic', claude .. '; exec zsh' }
+  return { '/bin/zsh', '-lic', 'sleep 1; claude' .. flags .. '; exec zsh' }
+end
+
+-- Claude on the left, the project in Neovim on the right, a shell under it
+local function spawn_project_layout(name, path)
+  local _, claude_pane = mux.spawn_window { workspace = name, cwd = path, args = claude_command(path) }
+  local nvim_pane = claude_pane:split {
+    direction = 'Right', size = 0.6, cwd = path, args = { '/bin/zsh', '-lic', 'nvim; exec zsh' },
+  }
+  nvim_pane:split { direction = 'Bottom', size = 0.3, cwd = path }
+  claude_pane:activate()
 end
 
 local function panes_of_workspace(name)
@@ -218,10 +230,9 @@ local open_project = wezterm.action_callback(function(window, pane)
     choices = list_projects(),
     action = wezterm.action_callback(function(win, p, path)
       if not path then return end
-      win:perform_action(act.SwitchToWorkspace {
-        name = path:match('[^/]+$'),
-        spawn = { cwd = path, args = claude_command(path) },
-      }, p)
+      local name = path:match('[^/]+$')
+      if not is_open(name) then spawn_project_layout(name, path) end
+      win:perform_action(act.SwitchToWorkspace { name = name }, p)
     end),
   }, pane)
 end)
