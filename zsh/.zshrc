@@ -91,6 +91,32 @@ y() {
       rm -f -- "$tmp"
 }
 
+# new project: `np raph/foo` or `np ~/raph/foo`, then cmd+o lists it. Only
+# git repos directly under ~/raph or ~/ibanfirst show there, hence the check.
+# A git URL is cloned instead: into ~/ibanfirst for iBF-Data, ~/raph otherwise,
+# or the root given second (`np <url> raph`).
+np() {
+      local target="${1:?usage: np <path under ~/raph or ~/ibanfirst> | np <git url> [raph|ibanfirst]}"
+      if [[ "$target" == git@* || "$target" == https://* ]]; then
+            local url="$target" root="$2"
+            [ -n "$root" ] || { [[ "$url" == *[:/]iBF-Data/* ]] && root=ibanfirst || root=raph; }
+            [[ "$root" == (raph|ibanfirst) ]] || { echo "np: root must be raph or ibanfirst" >&2; return 1; }
+            target="$HOME/$root/${${${url%/}:t}%.git}"
+            [ -d "$target/.git" ] || git clone -- "$url" "$target" || return
+            builtin cd -- "$target"
+            return
+      fi
+      [[ "$target" == /* ]] || target="$HOME/$target"
+      target="${target%/}"
+      case "${target:h}" in
+            "$HOME/raph"|"$HOME/ibanfirst") ;;
+            *) echo "np: ${target/#$HOME/~} is not directly under ~/raph or ~/ibanfirst, cmd+o would not list it" >&2; return 1 ;;
+      esac
+      mkdir -p -- "$target" || return
+      [ -d "$target/.git" ] || git -C "$target" init -q || return
+      builtin cd -- "$target"
+}
+
 # ─── 🌱 DIRENV ──────────────────────────────────────────────
 # per-directory environments: an .envrc is loaded on entry, unloaded on exit.
 # Must come after any prompt init, it hooks into precmd.
