@@ -91,6 +91,35 @@ y() {
       rm -f -- "$tmp"
 }
 
+# new project: `np raph/foo`, `np ~/ibanfirst/nao/data-nao`, then cmd+o lists
+# it. cmd+o only shows git repos one or two levels under ~/raph or ~/ibanfirst,
+# hence the check. A git URL is cloned instead: into ~/ibanfirst for iBF-Data,
+# ~/raph otherwise, or the folder given second (`np <url> ibanfirst/nao`).
+np() {
+      local target="${1:?usage: np <path under ~/raph or ~/ibanfirst> | np <git url> [folder]}" url
+      if [[ "$target" == git@* || "$target" == https://* ]]; then
+            url="$target"
+            local root="$2"
+            [ -n "$root" ] || { [[ "$url" == *[:/]iBF-Data/* ]] && root=ibanfirst || root=raph; }
+            target="$HOME/${root%/}/${${${url%/}:t}%.git}"
+      elif [[ "$target" != /* ]]; then
+            target="$HOME/$target"
+      fi
+      target="${target%/}"
+      local parts=("${(@s:/:)${target#$HOME/}}")
+      if [[ "$target" != "$HOME"/* || "${parts[1]}" != (raph|ibanfirst) || ${#parts} -lt 2 || ${#parts} -gt 3 ]]; then
+            echo "np: ${target/#$HOME/~} is not one or two levels under ~/raph or ~/ibanfirst, cmd+o would not list it" >&2
+            return 1
+      fi
+      if [ -n "$url" ]; then
+            [ -d "$target/.git" ] || git clone -- "$url" "$target" || return
+      else
+            mkdir -p -- "$target" || return
+            [ -d "$target/.git" ] || git -C "$target" init -q || return
+      fi
+      builtin cd -- "$target"
+}
+
 # ─── 🌱 DIRENV ──────────────────────────────────────────────
 # per-directory environments: an .envrc is loaded on entry, unloaded on exit.
 # Must come after any prompt init, it hooks into precmd.
