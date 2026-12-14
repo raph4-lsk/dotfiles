@@ -91,29 +91,32 @@ y() {
       rm -f -- "$tmp"
 }
 
-# new project: `np raph/foo` or `np ~/raph/foo`, then cmd+o lists it. Only
-# git repos directly under ~/raph or ~/ibanfirst show there, hence the check.
-# A git URL is cloned instead: into ~/ibanfirst for iBF-Data, ~/raph otherwise,
-# or the root given second (`np <url> raph`).
+# new project: `np raph/foo`, `np ~/ibanfirst/nao/data-nao`, then cmd+o lists
+# it. cmd+o only shows git repos one or two levels under ~/raph or ~/ibanfirst,
+# hence the check. A git URL is cloned instead: into ~/ibanfirst for iBF-Data,
+# ~/raph otherwise, or the folder given second (`np <url> ibanfirst/nao`).
 np() {
-      local target="${1:?usage: np <path under ~/raph or ~/ibanfirst> | np <git url> [raph|ibanfirst]}"
+      local target="${1:?usage: np <path under ~/raph or ~/ibanfirst> | np <git url> [folder]}" url
       if [[ "$target" == git@* || "$target" == https://* ]]; then
-            local url="$target" root="$2"
+            url="$target"
+            local root="$2"
             [ -n "$root" ] || { [[ "$url" == *[:/]iBF-Data/* ]] && root=ibanfirst || root=raph; }
-            [[ "$root" == (raph|ibanfirst) ]] || { echo "np: root must be raph or ibanfirst" >&2; return 1; }
-            target="$HOME/$root/${${${url%/}:t}%.git}"
-            [ -d "$target/.git" ] || git clone -- "$url" "$target" || return
-            builtin cd -- "$target"
-            return
+            target="$HOME/${root%/}/${${${url%/}:t}%.git}"
+      elif [[ "$target" != /* ]]; then
+            target="$HOME/$target"
       fi
-      [[ "$target" == /* ]] || target="$HOME/$target"
       target="${target%/}"
-      case "${target:h}" in
-            "$HOME/raph"|"$HOME/ibanfirst") ;;
-            *) echo "np: ${target/#$HOME/~} is not directly under ~/raph or ~/ibanfirst, cmd+o would not list it" >&2; return 1 ;;
-      esac
-      mkdir -p -- "$target" || return
-      [ -d "$target/.git" ] || git -C "$target" init -q || return
+      local parts=("${(@s:/:)${target#$HOME/}}")
+      if [[ "$target" != "$HOME"/* || "${parts[1]}" != (raph|ibanfirst) || ${#parts} -lt 2 || ${#parts} -gt 3 ]]; then
+            echo "np: ${target/#$HOME/~} is not one or two levels under ~/raph or ~/ibanfirst, cmd+o would not list it" >&2
+            return 1
+      fi
+      if [ -n "$url" ]; then
+            [ -d "$target/.git" ] || git clone -- "$url" "$target" || return
+      else
+            mkdir -p -- "$target" || return
+            [ -d "$target/.git" ] || git -C "$target" init -q || return
+      fi
       builtin cd -- "$target"
 }
 

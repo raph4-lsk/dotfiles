@@ -113,6 +113,15 @@ local function is_open(name)
   return false
 end
 
+-- the path under its root: `data-ai`, or `nao/data-nao` for a nested repo, so
+-- two nested repos with the same name never share a session
+local function project_name(path)
+  for _, root in ipairs(PROJECT_ROOTS) do
+    if path:sub(1, #root + 1) == root .. '/' then return path:sub(#root + 2) end
+  end
+  return path:match('[^/]+$')
+end
+
 -- folder icon, parent dimmed, name bold, green dot when already open
 local function project_label(path)
   local parent, name = path:sub(#HOME + 2):match('^(.*/)([^/]+)$')
@@ -121,18 +130,20 @@ local function project_label(path)
     { Foreground = { Color = C.dim } }, { Text = parent },
     { Foreground = { Color = C.fg } }, { Attribute = { Intensity = 'Bold' } }, { Text = name },
     'ResetAttributes',
-    { Foreground = { Color = C.green } }, { Text = is_open(name) and ('  ' .. ICON.active) or '' },
+    { Foreground = { Color = C.green } }, { Text = is_open(project_name(path)) and ('  ' .. ICON.active) or '' },
   }
 end
 
 local function list_projects()
   local paths, seen = {}, {}
   for _, root in ipairs(PROJECT_ROOTS) do
-    for _, git_dir in ipairs(wezterm.glob(root .. '/*/.git')) do
-      local path = git_dir:gsub('/%.git$', '')
-      if not seen[path] then
-        seen[path] = true
-        table.insert(paths, path)
+    for _, pattern in ipairs({ '/*/.git', '/*/*/.git' }) do
+      for _, git_dir in ipairs(wezterm.glob(root .. pattern)) do
+        local path = git_dir:gsub('/%.git$', '')
+        if not seen[path] then
+          seen[path] = true
+          table.insert(paths, path)
+        end
       end
     end
   end
@@ -230,7 +241,7 @@ local open_project = wezterm.action_callback(function(window, pane)
     choices = list_projects(),
     action = wezterm.action_callback(function(win, p, path)
       if not path then return end
-      local name = path:match('[^/]+$')
+      local name = project_name(path)
       if not is_open(name) then spawn_project_layout(name, path) end
       win:perform_action(act.SwitchToWorkspace { name = name }, p)
     end),
