@@ -76,10 +76,12 @@ config.keys = {
   end) },
 }
 
+-- WezTerm cannot border the focused pane nor thicken the split: the other panes
+-- are dimmed hard instead, and the status bar names the focused one
 config.colors = {
-  split = '#a9b1d6'
+  split = '#7aa2f7'
 }
-config.inactive_pane_hsb = { saturation = 0.8, brightness = 0.6 }
+config.inactive_pane_hsb = { saturation = 0.5, brightness = 0.35 }
 
 -- Fullscreen at launch: no config option does this, the gui-startup hook is required
 local mux = wezterm.mux
@@ -114,7 +116,7 @@ local PROJECT_ROOTS = { HOME .. '/ibanfirst', HOME .. '/raph' }
 -- Tokyo Night night palette
 local C = {
   bg = '#1a1b26', fg = '#c0caf5', dim = '#565f89',
-  blue = '#7aa2f7', green = '#9ece6a', dark = '#16161e',
+  blue = '#7aa2f7', green = '#9ece6a', dark = '#16161e', orange = '#ff9e64',
 }
 local ICON = {
   terminal = '\u{f489}', folder = '\u{f07b}', clock = '\u{f017}',
@@ -331,6 +333,21 @@ config.show_tabs_in_tab_bar = false
 config.show_new_tab_button_in_tab_bar = false
 config.colors.tab_bar = { background = C.bg }
 
+local function focused_pane_label(pane)
+  local process = (pane:get_foreground_process_name() or ''):match('[^/]+$') or ''
+  local text, color = 'zsh', C.dim
+  if process:find('nvim') then
+    text, color = 'nvim', C.green
+  elseif process:find('claude') or (pane:get_title() or ''):find('Claude') then
+    text, color = 'claude', C.orange
+  end
+  local tab = pane:tab()
+  for _, info in ipairs(tab and tab:panes_with_info() or {}) do
+    if info.is_zoomed then text = text .. ' · ZOOM' end
+  end
+  return { text = text, color = color }
+end
+
 wezterm.on('update-status', function(window, pane)
   local active = window:active_workspace()
   local cells = {}
@@ -349,10 +366,14 @@ wezterm.on('update-status', function(window, pane)
     end
   end
   window:set_left_status(wezterm.format(cells))
+  local focused = focused_pane_label(pane)
   local cwd = pane:get_current_working_dir()
   local folder = cwd and cwd.file_path:gsub('/$', ''):gsub('^' .. HOME, '~') or ''
   window:set_right_status(wezterm.format {
-    { Background = { Color = C.bg } },
+    { Background = { Color = focused.color } },
+    { Foreground = { Color = C.dark } }, { Attribute = { Intensity = 'Bold' } }, { Text = ' ' .. focused.text .. ' ' },
+    'ResetAttributes',
+    { Background = { Color = C.bg } }, { Text = '  ' },
     { Foreground = { Color = C.blue } }, { Text = ICON.folder .. ' ' },
     { Foreground = { Color = C.fg } }, { Text = folder .. '   ' },
     { Foreground = { Color = C.dim } }, { Text = ICON.clock .. ' ' .. wezterm.strftime('%H:%M') .. '  ' },
