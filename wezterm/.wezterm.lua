@@ -59,6 +59,21 @@ config.keys = {
     local in_nvim = (pane:get_foreground_process_name() or ''):find('nvim')
     window:perform_action(in_nvim and act.SendString(NVIM_CMD_R) or act.ReloadConfiguration, pane)
   end) },
+
+  -- Neovim alone on screen, the other panes keep running behind it
+  { key = 'p', mods = 'CMD', action = wezterm.action_callback(function(_, pane)
+    local tab = pane:tab()
+    for _, info in ipairs(tab:panes_with_info()) do
+      if info.is_zoomed then return tab:set_zoomed(false) end
+    end
+    for _, info in ipairs(tab:panes_with_info()) do
+      if (info.pane:get_foreground_process_name() or ''):find('nvim') then
+        info.pane:activate()
+        break
+      end
+    end
+    tab:set_zoomed(true)
+  end) },
 }
 
 config.colors = {
